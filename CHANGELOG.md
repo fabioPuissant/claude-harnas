@@ -9,6 +9,30 @@ entry here, newest first. Installed projects get this file as `_docs/harness-rel
   *Upgrade notes*.
 - **PATCH** — fixes and wording.
 
+## [1.3.0] — 2026-12-13
+
+### Added
+- **`security-reviewer` subagent** — an independent review of a planned design for what could
+  go wrong (assets and worst outcomes, untrusted inputs, destructive actions, privileges, data
+  and privacy, failure defaults, dependencies, ways around the product's own rules), with
+  findings ranked High / Medium / Low and each turned into a proposed acceptance criterion,
+  design change or decision for the human. It never changes the spec, design or code.
+- `/new-spec` runs it on the plan before the criteria review (`_spec/<spec>/security-review.md`);
+  every finding is settled with the human — new criterion, decision, or risk accepted with a
+  reason — before `/approve-spec`.
+- `/build-slice` runs it after the slice design when the slice deletes or moves user data, uses
+  elevated privileges, reaches further, handles personal data or secrets, or adds a dependency
+  (`slices/<NN>-<slug>.security.md`); otherwise the Design section says why it was not needed.
+  A finding that needs a new criterion stops the slice until the spec is changed and approved
+  again.
+- The slice template has a **Security review** section; the `slice-evaluator` checks that each
+  finding was addressed and tested or accepted by the human.
+
+### Upgrade notes
+- Nothing to do. Open specs keep working; slices started after the upgrade use the new step.
+  Specs approved before 1.3.0 have no `security-review.md`; run `/new-spec`'s review by asking
+  for it outside a slice chat if you want one.
+
 ## [1.2.0] — 2026-12-13
 
 ### Added

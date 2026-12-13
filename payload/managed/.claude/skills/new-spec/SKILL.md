@@ -65,6 +65,12 @@ Branches the tree must cover:
    with the failing regression test that reproduces the bug.
 3. Review its output against `_docs/workflow.md` → *How specs are sliced*. Send it back once if
    a slice is not vertical, not demonstrable, too large, or an acceptance criterion is unassigned.
+4. **Security review** — delegate to a fresh **`security-reviewer`** subagent, mode `spec`, with
+   the spec name and path and the settled decisions. It writes `_spec/<spec-name>/security-review.md`.
+   Bring each finding into step 4: a proposed criterion is added to the spec (to the slice it
+   belongs to) once the human agrees with it; a decision is put to the human; a finding the
+   human accepts as a risk is noted in the spec's risks with their reason. Nothing is silently
+   dropped. If the criteria changed a lot, run a **new** `security-reviewer` once more.
 
 ## 4. Review the acceptance criteria with the human
 
@@ -72,7 +78,8 @@ The **Acceptance criteria** section is the definition of done: only how the prod
 when the spec is done (observable, testable), never implementation, never what the harness
 already enforces (tests, evaluation, sign-offs). Check `H criteria --feature <spec-name>`.
 
-Walk the human through the slice table and **every criterion**, one by one; change wording,
+Walk the human through the slice table, **every criterion**, one by one, and every finding of
+the security review (each settled: new criterion, decision, or risk accepted by the human); change wording,
 add or drop criteria until they agree with each point (back to the grilling for anything that
 reopens a decision). Then tell them: **type `/approve-spec <spec-name>`** — only that human
 command records the approval (READY). You never approve on their behalf.

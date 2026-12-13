@@ -92,8 +92,8 @@ human: /signoff-spec        (final full suite green + spec sign-off → COMPLETE
 | Create / revise the project context | `/init-project` (grilling → `_docs/project.md`) |
 | Stress-test a plan or idea | `/grill-me` (the `grilling` interview; also used by `/new-spec`, `/init-project`) |
 | Evaluate any incoming request | `/triage` → `request-analyst` subagent |
-| Create & slice a spec | `harness.py branch <kind> <name>`, then `/new-spec <kind> <name>` → grilling interview → `spec-planner` subagent |
-| Build a slice | `/build-slice` → `slice-architect`, `test-author`, `implementer`, `slice-evaluator` subagents |
+| Create & slice a spec | `harness.py branch <kind> <name>`, then `/new-spec <kind> <name>` → grilling interview → `spec-planner` and `security-reviewer` subagents |
+| Build a slice | `/build-slice` → `slice-architect`, `security-reviewer` (when the design is risky), `test-author`, `implementer`, `slice-evaluator` subagents |
 | See where things stand | `/spec-status` |
 | Approve the acceptance criteria (human only) | `/approve-spec` |
 | Remove AI housekeeping comments at the end of a spec | `/spec-cleanup` → `comment-cleaner` subagent |

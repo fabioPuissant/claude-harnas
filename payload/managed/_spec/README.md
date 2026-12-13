@@ -8,7 +8,9 @@ _spec/
     ledger.json          machine record — written ONLY by scripts/harness/harness.py
     slices/
       01-<slug>.md       slice plan, design, test list, RED evidence, notes
+      01-<slug>.security.md     security-reviewer report on the slice design (when needed)
       01-<slug>.evaluation.md   slice-evaluator report
+    security-review.md   security-reviewer report on the spec plan (from /new-spec)
     test-runs/
       <run-id>.log       full output of every full-suite run
 ```

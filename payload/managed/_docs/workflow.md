@@ -76,9 +76,12 @@ main (clean, green) ──harness.py branch <kind> <name>──▶ <kind>/<name>
    Bugfix specs settle reproduction, expected vs actual, root cause and the regression test.
 3. `harness.py init-spec <name> --kind <kind>` creates the folder (status **DRAFT**).
 4. The `spec-planner` subagent writes sections 1–7 and creates slices with `harness.py add-slice`.
-5. The human reviews the slices and **every acceptance criterion** and types `/approve-spec`
+5. A fresh `security-reviewer` subagent reviews the plan (`security-review.md`): what could go
+   wrong, ranked, each with a proposed acceptance criterion, design change or decision.
+6. The human reviews the slices, **every acceptance criterion** and every security finding
+   (new criterion, decision, or risk accepted with a reason), then types `/approve-spec`
    → **READY** (recorded with a digest of the criteria).
-6. The spec is committed — slice 01 cannot start on a dirty tree.
+7. The spec is committed — slice 01 cannot start on a dirty tree.
 
 ### How specs are sliced
 
@@ -92,7 +95,7 @@ main (clean, green) ──harness.py branch <kind> <name>──▶ <kind>/<name>
 
 ```
 gate: fresh chat + pre-start gates ─▶ start-slice ─▶ baseline full suite GREEN
-   ─▶ design (slice-architect) ─▶ RED (test-author) ─▶ record-red
+   ─▶ design (slice-architect) [─▶ security review (security-reviewer)] ─▶ RED (test-author) ─▶ record-red
    ─▶ GREEN (implementer) ─▶ refactor (implementer) ─▶ evaluate (slice-evaluator)
    ─▶ final full suite GREEN ─▶ submit ─▶ AWAITING_SIGNOFF ─▶ human /signoff-slice
 ```
@@ -100,6 +103,7 @@ gate: fresh chat + pre-start gates ─▶ start-slice ─▶ baseline full suite
 - **Fresh chat**: `/build-slice` must be the first thing typed in a new chat; the chat is then bound to that slice (recorded in the ledger). Other workflow commands are refused in that chat. Resuming an unfinished slice is done in another new chat with the same `/build-slice <n>`.
 - **Order**: slice *n* starts only when slices *1…n-1* are DONE.
 - **Baseline**: the full suite must be green before anything changes. If it is red, stop and tell the human.
+- **Security review**: when the design deletes or moves user data, uses elevated privileges, reaches further, handles personal data or secrets, or adds a dependency, a fresh `security-reviewer` reviews the design before any test is written (`slices/<NN>-<slug>.security.md`). Findings go back to the design; one that needs a new acceptance criterion stops the slice until the human changes and re-approves the spec. Otherwise the Design section says why no review was needed.
 - **RED**: the new tests are run with the full suite and must fail, for the right reason. `record-red` snapshots the test files.
 - **GREEN**: minimum code to pass the whole suite. RED tests are not weakened; any change to them shows up in `test-changes` and must be justified by the evaluator.
 - **Evaluate**: an independent `slice-evaluator` subagent checks acceptance criteria, test quality, OO principles and the docs. Verdict PASS/FAIL is recorded.

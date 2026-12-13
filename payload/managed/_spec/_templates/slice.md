@@ -27,6 +27,11 @@ _One or two sentences: the user-visible increment this slice delivers._
 
 _Protocols / injected collaborators that make the behaviour testable without the real file system, UI or clock._
 
+### Security review
+
+_Link to the security-reviewer report and its verdict, with any finding the human accepted and
+their reason — or `Security review: not needed — <reason>`._
+
 ## Test list (RED)
 
 Each item becomes at least one failing test before any production code is written.

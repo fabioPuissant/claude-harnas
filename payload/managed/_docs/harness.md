@@ -12,7 +12,7 @@ The harness is a small object-oriented Python package (stdlib only) in
 | `.claude/skills/*/SKILL.md` | `/init-project`, `/triage`, `/new-spec`, `/build-slice`, `/spec-status`, `/approve-spec`, `/signoff-slice`, `/spec-cleanup`, `/signoff-spec`, `/new-skill`, `/adopt-skill`, `/grill-me`, `grilling` (interview method used by `/new-spec`, `/init-project`, `/new-skill`) |
 | `~/.claude/skills/<name>/` | Personal skills (per person, every repo, not shared); source for `/adopt-skill` |
 | `_docs/project.md` | Project context, imported by `CLAUDE.md`; written by `/init-project` (template in its skill folder) |
-| `.claude/agents/*.md` | `request-analyst`, `spec-planner`, `slice-architect`, `test-author`, `implementer`, `slice-evaluator` |
+| `.claude/agents/*.md` | `request-analyst`, `spec-planner`, `security-reviewer`, `slice-architect`, `test-author`, `implementer`, `slice-evaluator`, `comment-cleaner` |
 | `.claude/hooks/hook_runner.py` | Adapter: hook JSON ⇄ `SessionBriefing` / `PromptGate` / `EditGate` |
 | `.claude/settings.json` | Registers the hooks and allows the harness CLI |
 | `.claude/harness.json` | Config (see below) |

@@ -25,6 +25,11 @@ Spec path, slice file, slice number, feature, and the output of
 7. **Full suite** — run `python3 scripts/harness/harness.py test --slice <n> --phase green [--feature <f>]`
    and record the run id. Red ⇒ FAIL.
 8. **Safety** — anything touching user files: no deletion without confirmation; paths validated.
+   If `slices/<NN>-<slug>.security.md` exists, every finding in it is either addressed in the
+   code and covered by a test, or noted in the Design section as accepted by the human; anything
+   else is a finding. If the slice deletes data, uses privileges or reaches further and there is
+   neither a security report nor a `Security review: not needed — <reason>` line, that is a
+   finding too.
 
 Also check: no housekeeping comments were added (`AC-n`, slice/spec references, narrated
 decisions) — each one is a finding; `spec.md` was not changed by the slice (`git diff` of

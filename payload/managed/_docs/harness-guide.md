@@ -63,6 +63,9 @@ merge <kind>/<name> into main     (pull request with collaborators)
      Answer "yes" to accept, or give your own answer. It looks facts up itself and only asks
      you for decisions.
    - A `spec-planner` writes `_spec/user-login/spec.md` and splits it into slices.
+   - A `security-reviewer` looks at the plan for what could go wrong (lost or exposed data,
+     too many rights, unsafe defaults) and proposes criteria or decisions. You settle each one:
+     add the criterion, decide, or accept the risk with a reason.
    - Claude walks you through the slices and **every acceptance criterion** — the definition
      of done: how the product behaves when finished, not tests or reviews (those are always
      required anyway). Change them until you agree with each one.
@@ -74,7 +77,8 @@ merge <kind>/<name> into main     (pull request with collaborators)
 1. Open a **new chat**. The first and only thing you type is **`/build-slice 1`**.
    That chat now belongs to slice 01. Use it for nothing else. It cannot change the spec:
    only its own slice file and the harness's progress record.
-2. Claude orchestrates subagents: architect → test author (tests must **fail** first) →
+2. Claude orchestrates subagents: architect → security reviewer (only when the design deletes
+   data, uses extra rights or reaches further) → test author (tests must **fail** first) →
    implementer (makes the **whole** suite pass, then refactors) → an independent evaluator.
 3. It ends with the slice `AWAITING_SIGNOFF`, a summary and **demo steps**. Try them.
 4. Happy? Type **`/signoff-slice 1 [note]`**, then let Claude commit.

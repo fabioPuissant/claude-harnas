@@ -41,6 +41,25 @@ Slice 01 of a project without a test suite: the design must include the bootstra
 skeleton, test target, `test_command` in `.claude/harness.json` if auto-detection is not enough,
 an ADR for the stack).
 
+### Security review of the design (subagent `security-reviewer`, when it applies)
+
+Run it when the slice's design deletes, moves or overwrites user data, asks for or uses
+elevated privileges, reads or acts beyond what it already could (new paths, files, inputs from
+outside), stores or sends personal data or secrets, or adds a third-party dependency. Skip it
+otherwise and write one line in the Design section: `Security review: not needed — <reason>`.
+
+1. Delegate to a **fresh** `security-reviewer`, mode `slice`, with the spec path, slice file and
+   slice number. It writes `slices/<NN>-<slug>.security.md` and returns OK/CHANGES.
+2. Design changes → back to `slice-architect` once with the findings (new test-list items trace
+   to the existing criteria), then a **new** `security-reviewer`. At most 2 rounds, then ask the
+   human.
+3. A finding that needs a **new or changed acceptance criterion** cannot be settled here (the
+   spec is read-only): stop and tell the human, who changes the spec outside slice chats and
+   approves it again. A decision for the human: ask them and write their answer in the Design
+   section.
+4. Continue only when the verdict is OK, or the human has explicitly accepted each remaining
+   finding (noted in the Design section with their reason).
+
 ## Phase 2 — RED (subagent `test-author`)
 
 1. Delegate: write tests for every Test-list item (plus compiling stubs only if needed — no
