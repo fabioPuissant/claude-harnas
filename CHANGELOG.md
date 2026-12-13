@@ -9,6 +9,17 @@ entry here, newest first. Installed projects get this file as `_docs/harness-rel
   *Upgrade notes*.
 - **PATCH** — fixes and wording.
 
+## [1.1.1] — 2026-12-13
+
+### Changed
+- Kit `README.md`: new **"New here? Read these"** section linking the user guide, the workflow,
+  the harness reference and these release notes, so someone browsing the kit finds how to use
+  the harness, not only how to install it. The feature list mentions acceptance-criteria
+  approval, the spec cleanup and closing a spec.
+
+### Upgrade notes
+- Nothing to do in projects; the upgrade only refreshes `_docs/harness-release-notes.md`.
+
 ## [1.1.0] — 2026-12-13
 
 ### Added

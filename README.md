@@ -5,11 +5,22 @@ A reusable **Claude Code harness** for spec-driven development:
 - **one spec per feature or bugfix**, on its own branch (`feature/<name>`, `bugfix/<name>`),
 - built **slice by slice**, each slice in a fresh chat, **red → green → refactor**,
 - checked by an independent evaluator subagent, with the **full test suite green** at the end,
-- a **human sign-off** for every slice and every spec,
+- **acceptance criteria approved by a human** before the first slice, and a **human sign-off** for every slice and every spec,
+- a **cleanup** of AI housekeeping comments before a spec closes; a closed spec keeps only its `spec.md` with the full record,
 - **pre-start gates**: no spec or slice starts off-branch, with uncommitted changes, or after a red test run,
 - a shared **project context** (`/init-project`) and skills that grow as you work (`/new-skill`, `/adopt-skill`).
 
 The rules are enforced by hooks and a small stdlib-only Python CLI, not just by instructions.
+
+## New here? Read these
+
+| You want to… | Read |
+|---|---|
+| **Use** the harness day to day: start a feature, build slices, sign off, why you got blocked | [User guide](payload/managed/_docs/harness-guide.md) — installed in every project as `_docs/harness-guide.md` |
+| Understand the lifecycle, states and gates in depth | [Workflow](payload/managed/_docs/workflow.md) |
+| Look up the CLI, config and hooks | [Harness reference](payload/managed/_docs/harness.md) |
+| See what changed in each version | [Release notes](CHANGELOG.md) |
+| **Install** or upgrade it in a repository | the sections below |
 
 ## Install into a repository
 
@@ -30,7 +41,7 @@ That works for a **new, empty folder** as well as an **existing repository**. Th
 3. Open Claude Code in the repo and run **`/init-project`** to describe the product.
 4. Start the first feature: `python3 scripts/harness/harness.py branch feature <name>`, then `/new-spec feature <name>`.
 
-The user guide is installed as `_docs/harness-guide.md`.
+Then follow the [user guide](payload/managed/_docs/harness-guide.md) (installed as `_docs/harness-guide.md`).
 
 ### Options
 

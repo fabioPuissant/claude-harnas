@@ -247,6 +247,11 @@ class ReleaseTests(KitTestCase):
         first = text.index("## [")
         notes.write_text(text[:first] + f"## [{version}] — 2026-12-14\n\n### Fixed\n- something\n\n" + text[first:])
 
+    def next_versions(self):
+        """Two versions above the kit's current one: (next patch, next minor)."""
+        major, minor, patch = (int(x) for x in Payload(self.kit).version.split("."))
+        return f"{major}.{minor}.{patch + 1}", f"{major}.{minor + 1}.0"
+
     def test_the_kit_itself_is_released(self):
         from kit_lib.release import Release
         self.assertEqual(Release(KIT).problems(), [])
@@ -263,27 +268,30 @@ class ReleaseTests(KitTestCase):
     def test_release_needs_a_higher_version_and_notes(self):
         self.change_payload()
         self.assertEqual(self.run_cli("release")[0], 1)          # same version, different payload
-        self.new_kit_version("1.1.1")
+        patch, _ = self.next_versions()
+        self.new_kit_version(patch)
         code, out = self.run_cli("release")
         self.assertEqual(code, 1)                                 # no notes yet
-        self.assertIn("release notes for 1.1.1", out)
-        self.add_notes("1.1.1")
+        self.assertIn(f"release notes for {patch}", out)
+        self.add_notes(patch)
         self.assertEqual(self.run_cli("release")[0], 0)
         self.assertEqual(self.run_cli("check")[0], 0)
 
     def test_release_notes_are_installed_and_shown_on_upgrade(self):
+        installed_version = Payload(self.kit).version
         self.assertEqual(self.run_cli(str(self.target))[0], 0)
         installed = self.read("_docs/harness-release-notes.md")
-        self.assertIn("## [" + Payload(self.kit).version + "]", installed)
+        self.assertIn("## [" + installed_version + "]", installed)
         self.change_payload()
-        self.new_kit_version("1.2.0")
-        self.add_notes("1.2.0")
+        _, minor = self.next_versions()
+        self.new_kit_version(minor)
+        self.add_notes(minor)
         self.run_cli("release")
         code, out = self.run_cli(str(self.target))
         self.assertEqual(code, 0)
-        self.assertIn("Release notes since " + "1.1.0", out)
-        self.assertIn("## [1.2.0]", out)
-        self.assertNotIn("## [1.0.0]", out)
+        self.assertIn("Release notes since " + installed_version, out)
+        self.assertIn(f"## [{minor}]", out)
+        self.assertNotIn(f"## [{installed_version}]", out)
 
 
 if __name__ == "__main__":
