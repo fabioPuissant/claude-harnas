@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# Install or upgrade the claude-harness in a repository.
+#   ./install <path-to-repo>            install, or upgrade an existing install
+#   ./install <path-to-repo> --dry-run  show what would change
+#   ./install status <path-to-repo>     installed version and pending changes
+set -e
+KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
+exec python3 "$KIT_DIR/kit/harness_kit.py" "$@"

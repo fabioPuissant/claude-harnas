@@ -1,0 +1,59 @@
+# claude-harness release notes
+
+Every change to the harness is a release with a version (`VERSION`, MAJOR.MINOR.PATCH) and an
+entry here, newest first. Installed projects get this file as `_docs/harness-release-notes.md`;
+`./install status <repo>` and every upgrade print the notes since the installed version.
+
+- **MAJOR** — a change that needs action in projects or breaks open specs.
+- **MINOR** — new rules, skills or commands; open specs keep working after the steps under
+  *Upgrade notes*.
+- **PATCH** — fixes and wording.
+
+## [1.1.0] — 2026-12-13
+
+### Added
+- **Acceptance criteria approved by the human.** The *Acceptance criteria* section of a spec is
+  its definition of done: only how the product behaves when done, never what the harness
+  enforces anyway (tests, evaluation, sign-offs). New human-only `/approve-spec` approves every
+  criterion; the approval (who, when, which criteria, a digest of their wording) is recorded in
+  `spec.md`. No slice starts without it, and a criterion changed afterwards blocks new slices
+  until the human approves again. New CLI command `criteria`.
+- **`/spec-cleanup`**, after the last slice: the new `comment-cleaner` subagent removes the
+  housekeeping comments an AI left in the code the branch added (acceptance-criteria ids,
+  slice/spec references, narrated decisions such as `# AC_15 - … - using library xyz because of
+  abc`), the full suite runs green (`cleanup` phase) and the cleanup is recorded.
+  `/signoff-spec` requires it for the current code. New CLI commands `start-cleanup`,
+  `record-cleanup`; config key `base_branch` (default `main`).
+- **Closing a spec.** `/signoff-spec` reduces `_spec/<spec>/` to `spec.md` with its complete,
+  self-contained record (no links to removed files); slice files, reports, test logs and
+  `ledger.json` are deleted (git history keeps them). Closed specs still reserve their name and
+  their final green run still counts as the last test record.
+- **Versions and release notes.** `CHANGELOG.md` (installed as
+  `_docs/harness-release-notes.md`), `release.lock` and the kit commands `./install check`,
+  `./install release`, `./install version`. The installer refuses a payload that is not released.
+
+### Changed
+- **A slice chat never changes the spec.** It may write only its own `slices/<NN>-*` files;
+  `spec.md` changes there only through the harness CLI (edits and Bash writes are blocked).
+- `/new-spec` no longer approves the plan itself; it walks the human through every criterion and
+  hands over to `/approve-spec`.
+- Agents (`implementer`, `test-author`, `slice-evaluator`, `spec-planner`) and `CLAUDE.md` forbid
+  housekeeping comments up front; the evaluator reports them as findings.
+- `CLAUDE.md` rules renumbered (1–15).
+
+### Upgrade notes
+- Open specs that are already READY or IN_PROGRESS have no recorded approval: the human reviews
+  the criteria and types `/approve-spec <spec>` before the next slice.
+- Specs about to be signed off need `/spec-cleanup` first.
+
+## [1.0.0] — 2026-12-12
+
+### Added
+- First release of the kit: `./install <repo>` installs or upgrades the harness in a new or
+  existing repository (managed / seed / merged files, manifest with checksums, never overwrites
+  local changes without `--force`).
+- Spec-driven workflow: one spec per feature or bugfix on `feature/<name>` / `bugfix/<name>`,
+  slices built red → green in dedicated chats, independent evaluation, full suite green, human
+  sign-off per slice and spec.
+- Pre-start gates (branch, clean tree, green last record), `/init-project`, `/new-spec` with the
+  grilling interview, `/new-skill` + `/adopt-skill` for personal skills.

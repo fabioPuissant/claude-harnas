@@ -1,0 +1,6 @@
+# claude-harness runtime state (sign-off tokens) and personal settings
+.claude/harness-state/
+.claude/settings.local.json
+CLAUDE.local.md
+__pycache__/
+.DS_Store
