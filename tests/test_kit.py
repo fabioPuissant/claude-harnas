@@ -227,6 +227,66 @@ class CommandLineTests(KitTestCase):
         self.assertIn("Installed version: " + Payload(self.kit).version, out)
 
 
+class JsonAndTakeTests(KitTestCase):
+    """What the /install-harness skill relies on: a JSON plan and per-file conflict decisions."""
+
+    def run_cli(self, *argv):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = CommandLine(self.kit).run(list(argv))
+        return code, out.getvalue()
+
+    def own_skill(self):
+        path = self.target / ".claude/skills/triage/SKILL.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("my own triage")
+        return path
+
+    def test_status_json_lists_conflicts_with_kit_source(self):
+        self.own_skill()
+        code, out = self.run_cli("status", str(self.target), "--json")
+        plan = json.loads(out)
+        self.assertEqual(code, 0)
+        self.assertIsNone(plan["installed_version"])
+        self.assertFalse(plan["applied"])
+        self.assertEqual([c["path"] for c in plan["conflicts"]], [".claude/skills/triage/SKILL.md"])
+        self.assertTrue(Path(plan["conflicts"][0]["kit_source"]).is_file())
+        self.assertFalse((self.target / "scripts").exists())
+
+    def test_take_replaces_only_the_named_file_with_a_backup(self):
+        mine = self.own_skill()
+        other = self.target / ".claude/skills/new-spec/SKILL.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("my own new-spec")
+        code, out = self.run_cli(str(self.target), "--json", "--take", ".claude/skills/triage/SKILL.md")
+        plan = json.loads(out)
+        self.assertEqual(code, 3)                                   # new-spec still conflicts, kept
+        self.assertTrue(plan["applied"])
+        self.assertNotEqual(mine.read_text(), "my own triage")
+        self.assertEqual((mine.parent / "SKILL.md.bak").read_text(), "my own triage")
+        self.assertEqual(other.read_text(), "my own new-spec")
+
+    def test_take_of_a_file_without_conflict_is_refused(self):
+        code, _ = self.run_cli(str(self.target), "--take", ".claude/skills/triage/SKILL.md")
+        self.assertEqual(code, 2)
+        self.assertFalse((self.target / "scripts").exists())
+
+    def test_upgrade_json_carries_release_notes(self):
+        self.run_cli(str(self.target))
+        path = self.managed(".claude/skills/new-spec/SKILL.md")
+        path.write_text(path.read_text() + "\nchanged\n")
+        major, minor, _ = (int(x) for x in Payload(self.kit).version.split("."))
+        version = f"{major}.{minor + 1}.0"
+        self.new_kit_version(version)
+        notes = self.kit / "CHANGELOG.md"
+        text = notes.read_text(); first = text.index("## [")
+        notes.write_text(text[:first] + f"## [{version}] — 2026-12-14\n\n### Upgrade notes\n- do X\n\n" + text[first:])
+        self.run_cli("release")
+        plan = json.loads(self.run_cli("status", str(self.target), "--json")[1])
+        self.assertEqual([n["version"] for n in plan["release_notes"]], [version])
+        self.assertIn("do X", plan["release_notes"][0]["markdown"])
+
+
 class ReleaseTests(KitTestCase):
     """Every payload change is a release: version, release notes, lock."""
 
@@ -256,11 +316,20 @@ class ReleaseTests(KitTestCase):
         from kit_lib.release import Release
         self.assertEqual(Release(KIT).problems(), [])
 
+    def test_installer_or_kit_skill_change_needs_a_release_too(self):
+        for rel in ("kit/kit_lib/cli.py", ".claude/skills/install-harness/SKILL.md"):
+            path = self.kit / rel
+            original = path.read_text()
+            path.write_text(original + "\n# changed\n")
+            self.assertEqual(self.run_cli("check")[0], 1, rel)
+            path.write_text(original)
+        self.assertEqual(self.run_cli("check")[0], 0)
+
     def test_payload_change_without_release_is_refused(self):
         self.change_payload()
         code, out = self.run_cli("check")
         self.assertEqual(code, 1)
-        self.assertIn("payload changed after", out)
+        self.assertIn("kit changed after", out)
         code, out = self.run_cli(str(self.target))
         self.assertEqual(code, 4)
         self.assertFalse((self.target / "scripts").exists())

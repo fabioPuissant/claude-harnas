@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Optional
+from typing import Iterable, Optional
 
 from .manifest import Manifest
 from .merge import GitignoreMerger, MarkdownBlocks, SettingsMerger
@@ -64,11 +64,13 @@ class Plan:
 
 class Installer:
     def __init__(self, payload: Payload, target: Path, project_name: Optional[str] = None,
-                 force: bool = False) -> None:
+                 force: bool = False, take: Iterable[str] = ()) -> None:
+        """``force``: replace every locally changed harness file; ``take``: only these paths."""
         self._payload = payload
         self._target = Path(target).resolve()
         self._name = project_name or self._target.name
         self._force = force
+        self._take = set(take)
 
     # ---- planning -----------------------------------------------------------------
     def plan(self) -> Plan:
@@ -102,7 +104,7 @@ class Installer:
         if recorded is not None and current == recorded:
             return Action(Kind.UPDATE, rel, content=data, record=new)
         why = "changed in this repo since it was installed" if recorded else "already existed before the kit"
-        if self._force:
+        if self._force or rel in self._take:
             return Action(Kind.FORCE, rel, f"{why}; backed up to {rel}.bak", content=data, record=new)
         return Action(Kind.CONFLICT, rel, f"{why}; kept your version (use --force to replace it, with a backup)",
                       record=recorded)

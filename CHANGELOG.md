@@ -9,6 +9,26 @@ entry here, newest first. Installed projects get this file as `_docs/harness-rel
   *Upgrade notes*.
 - **PATCH** — fixes and wording.
 
+## [1.2.0] — 2026-12-13
+
+### Added
+- **Install with Claude.** Open Claude Code in a clone of this kit and type
+  `/install-harness <path-to-repo>` (or ask "install the harness into …"). Claude checks the
+  target and git, explains the plan, shows release notes and upgrade steps, settles conflicting
+  files with you one by one (take the harness version, keep yours, or merge), installs, and
+  offers `git init` and the commit. `./install` stays the only tool that writes the files.
+- Installer options for tools and the skill: `--json` (plan as JSON: versions, git state,
+  conflicts with the kit's source file, release notes since the installed version) on
+  `./install <repo>` and `./install status <repo>`, and `--take <path>` (repeatable) to replace
+  only the named locally changed harness files, each backed up to `<file>.bak`.
+
+### Changed
+- A release now locks the installer (`kit/`, `install`) and the kit's own `.claude/` as well as
+  the payload: changing any of them without a new version fails `./install check`.
+
+### Upgrade notes
+- Nothing to do in projects; the upgrade only refreshes `_docs/harness-release-notes.md`.
+
 ## [1.1.1] — 2026-12-13
 
 ### Changed

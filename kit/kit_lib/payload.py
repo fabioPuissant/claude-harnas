@@ -27,6 +27,10 @@ class Payload:
         self._root = Path(kit_root)
 
     @property
+    def root(self) -> Path:
+        return self._root
+
+    @property
     def version(self) -> str:
         return (self._root / "VERSION").read_text().strip()
 

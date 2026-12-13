@@ -27,8 +27,20 @@ The rules are enforced by hooks and a small stdlib-only Python CLI, not just by 
 Requirements: macOS or Linux, `git`, `python3` 3.9+, Claude Code.
 
 ```bash
-git clone <url-of-this-repo> claude-harness
+git clone git@github.com:fabioPuissant/claude-harnas.git claude-harness
 ```
+
+### With Claude (recommended)
+
+```bash
+cd claude-harness && claude
+```
+
+Then type **`/install-harness path/to/your-repo`** (or just ask Claude to install the harness
+there). Claude explains what will change, shows the release notes when upgrading, settles files
+that conflict with you one by one, installs, and offers the commit. Same command for upgrades.
+
+### By hand
 
 ```bash
 ./claude-harness/install path/to/your-repo
@@ -50,6 +62,8 @@ Then follow the [user guide](payload/managed/_docs/harness-guide.md) (installed 
 | `./install <repo>` | Install, or upgrade an existing install |
 | `./install <repo> --dry-run` | Show what would change, write nothing |
 | `./install <repo> --name "My App"` | Project name for a newly created `CLAUDE.md` / `README.md` (default: folder name) |
+| `./install <repo> --take <path>` | Replace only this harness file you changed (backup made); repeatable |
+| `./install <repo> --json` | Print the plan / result as JSON (also for `status`) |
 | `./install <repo> --force` | Also replace harness files you changed (each is backed up to `<file>.bak`) |
 | `./install status <repo>` | Installed version, pending changes and the release notes since that version |
 | `./install version` | Kit version and its release notes |

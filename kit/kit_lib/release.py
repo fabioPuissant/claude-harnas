@@ -101,13 +101,21 @@ class Release:
         self.notes = ReleaseNotes.load(kit_root)
         self.lock = ReleaseLock(kit_root)
 
+    SHIPPED = ("kit", ".claude", "install")  # besides the payload: the installer and the kit's own skills
+
     def payload_digest(self) -> str:
+        """Digest of everything a release ships: payload, installer and the kit's own Claude setup."""
         parts = []
-        for part in ("managed", "seed"):
+        for part in ("managed", "seed", "merge"):
             for rel, data in self._payload.files(part).items():
                 parts.append(f"{part}/{rel}:{Digest.of(data)}")
-        for rel, data in self._payload.files("merge").items():
-            parts.append(f"merge/{rel}:{Digest.of(data)}")
+        for name in self.SHIPPED:
+            base = self._root / name
+            paths = [base] if base.is_file() else sorted(base.rglob("*")) if base.exists() else []
+            for path in paths:
+                rel = path.relative_to(self._root)
+                if path.is_file() and not (set(rel.parts) & Payload.IGNORED):
+                    parts.append(f"{rel.as_posix()}:{Digest.of(path.read_bytes())}")
         return Digest.of("\n".join(parts).encode())
 
     def problems(self) -> list:
@@ -123,7 +131,7 @@ class Release:
         lock = self.lock.read()
         if lock.get("payload_sha256") != self.payload_digest():
             if lock.get("version") == version:
-                found.append(f"the payload changed after {version} was released: bump VERSION, describe the "
+                found.append(f"the kit changed after {version} was released: bump VERSION, describe the "
                              f"change in {ReleaseNotes.FILE} and run `./install release`")
             else:
                 found.append(f"{version} is not released yet: run `./install release`")

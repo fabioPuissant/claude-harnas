@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -45,6 +46,40 @@ class Report:
         print_(f"  unchanged: {len(plan.of(Kind.UNCHANGED))}")
 
 
+class PlanDocument:
+    """The plan as JSON, for tools and for the /install-harness skill."""
+
+    def __init__(self, payload: Payload, release: Release) -> None:
+        self._payload = payload
+        self._release = release
+
+    def build(self, plan: Plan, applied: bool, git: "GitCheck") -> dict:
+        actions = []
+        for action in plan.actions:
+            item = {"kind": action.kind.value, "path": action.path, "detail": action.detail}
+            if action.kind in (Kind.CONFLICT, Kind.FORCE):
+                item["kit_source"] = str(self._source(action.path))
+            actions.append(item)
+        notes = self._release.notes.between(plan.from_version, plan.to_version) \
+            if plan.from_version != plan.to_version else []
+        return {
+            "kit_version": plan.to_version,
+            "installed_version": plan.from_version,
+            "target": str(plan.target),
+            "applied": applied,
+            "git": {"repository": git.is_repository(), "has_commit": git.is_repository() and git.has_commit()},
+            "counts": {kind.value: len(plan.of(kind)) for kind in Kind if plan.of(kind)},
+            "conflicts": [a for a in actions if a["kind"] == Kind.CONFLICT.value],
+            "actions": [a for a in actions if a["kind"] != Kind.UNCHANGED.value],
+            "release_notes": [{"version": e.version, "date": e.date, "markdown": e.as_markdown()} for e in notes],
+        }
+
+    def _source(self, rel: str) -> Path:
+        if rel == Payload.RELEASE_NOTES:
+            return self._payload.root / "CHANGELOG.md"
+        return self._payload.root / "payload" / "managed" / rel
+
+
 class GitCheck:
     def __init__(self, target: Path) -> None:
         self._target = target
@@ -81,9 +116,13 @@ class CommandLine:
             c = sub.add_parser(name, help=help_text)
             c.add_argument("target", help="path of the repository to set up")
             c.add_argument("--name", help="project name for new CLAUDE.md / README.md (default: folder name)")
+            c.add_argument("--json", action="store_true", help="print the plan as JSON")
             if name == "apply":
                 c.add_argument("--force", action="store_true",
                                help="replace harness files you changed (each one is backed up to <file>.bak)")
+                c.add_argument("--take", action="append", default=[], metavar="PATH",
+                               help="replace only this changed harness file with the kit's version "
+                                    "(backup made); repeatable")
                 c.add_argument("--dry-run", action="store_true", help="show the plan, write nothing")
         return p
 
@@ -102,8 +141,8 @@ class CommandLine:
             print(f"Target folder does not exist: {target}", file=sys.stderr)
             return 2
         if args.command == "status":
-            return self._status(target, args.name)
-        return self._apply(target, args.name, args.force, args.dry_run)
+            return self._status(target, args.name, args.json)
+        return self._apply(target, args.name, args.force, args.dry_run, args.take, args.json)
 
     def _check(self) -> int:
         problems = self._release.problems()
@@ -130,7 +169,11 @@ class CommandLine:
             print(entry.as_markdown())
         return 0
 
-    def _status(self, target: Path, name: Optional[str]) -> int:
+    def _status(self, target: Path, name: Optional[str], as_json: bool = False) -> int:
+        if as_json:
+            plan = Installer(self._payload, target, name).plan()
+            print(json.dumps(PlanDocument(self._payload, self._release).build(plan, False, GitCheck(target)), indent=2))
+            return 0
         manifest = Manifest.load(target)
         print(f"Installed version: {manifest.version or 'none'} · kit version: {self._payload.version}")
         plan = Installer(self._payload, target, name).plan()
@@ -148,15 +191,28 @@ class CommandLine:
         for entry in entries:
             print(entry.as_markdown())
 
-    def _apply(self, target: Path, name: Optional[str], force: bool, dry_run: bool) -> int:
+    def _apply(self, target: Path, name: Optional[str], force: bool, dry_run: bool,
+               take: Optional[list] = None, as_json: bool = False) -> int:
         problems = self._release.problems()
         if problems:
             print("This kit's payload is not a released version, so it is not installed:", file=sys.stderr)
             for problem in problems:
                 print(f"  ✗ {problem}", file=sys.stderr)
             return 4
-        installer = Installer(self._payload, target, name, force)
+        take = [t.strip("/") for t in (take or [])]
+        installer = Installer(self._payload, target, name, force, take)
         plan = installer.plan()
+        unknown = sorted(set(take) - {a.path for a in plan.of(Kind.FORCE)})
+        if unknown:
+            print("--take only applies to harness files changed in the repository; not one: "
+                  + ", ".join(unknown), file=sys.stderr)
+            return 2
+        if as_json:
+            if not dry_run:
+                installer.apply(plan)
+            print(json.dumps(PlanDocument(self._payload, self._release).build(plan, not dry_run, GitCheck(target)),
+                             indent=2))
+            return 3 if plan.of(Kind.CONFLICT) and not dry_run else 0
         if dry_run:
             Report().show(plan, applied=False)
             return 0
