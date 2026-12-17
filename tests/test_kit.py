@@ -2,6 +2,7 @@
 import io
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -285,6 +286,42 @@ class JsonAndTakeTests(KitTestCase):
         plan = json.loads(self.run_cli("status", str(self.target), "--json")[1])
         self.assertEqual([n["version"] for n in plan["release_notes"]], [version])
         self.assertIn("do X", plan["release_notes"][0]["markdown"])
+
+
+class KitSourceTests(KitTestCase):
+    """What /upgrade-harness relies on: the project knows where its kit comes from."""
+
+    URL = "git@example.com:team/claude-harness.git"
+
+    def give_kit_a_remote(self):
+        subprocess.run(["git", "init", "-q", str(self.kit)], check=True)
+        subprocess.run(["git", "-C", str(self.kit), "remote", "add", "origin", self.URL], check=True)
+
+    def test_manifest_records_the_kit_remote(self):
+        self.give_kit_a_remote()
+        self.install()
+        self.assertEqual(Manifest.load(self.target).source, self.URL)
+        self.assertEqual(json.loads(self.read(Manifest.RELATIVE_PATH))["source"], self.URL)
+
+    def test_known_source_is_kept_when_the_kit_has_no_remote(self):
+        self.give_kit_a_remote()
+        self.install()
+        shutil.rmtree(self.kit / ".git")
+        self.install()
+        self.assertEqual(Manifest.load(self.target).source, self.URL)
+
+    def test_no_remote_no_source(self):
+        self.install()
+        self.assertIsNone(Manifest.load(self.target).source)
+        self.assertNotIn("source", json.loads(self.read(Manifest.RELATIVE_PATH)))
+
+    def test_status_json_names_the_kit(self):
+        self.give_kit_a_remote()
+        out = io.StringIO()
+        with redirect_stdout(out):
+            CommandLine(self.kit).run(["status", str(self.target), "--json"])
+        kit = json.loads(out.getvalue())["kit"]
+        self.assertEqual(kit, {"root": str(self.kit), "source": self.URL})
 
 
 class ReleaseTests(KitTestCase):

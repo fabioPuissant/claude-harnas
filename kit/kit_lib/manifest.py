@@ -12,6 +12,7 @@ class Manifest:
     version: Optional[str] = None
     installed_at: Optional[str] = None
     files: dict = field(default_factory=dict)  # relative path -> sha256 of what the kit wrote
+    source: Optional[str] = None  # where the kit comes from (its git remote), for upgrades
 
     RELATIVE_PATH = ".claude/harness-manifest.json"
 
@@ -21,7 +22,7 @@ class Manifest:
         if not path.exists():
             return cls()
         data = json.loads(path.read_text())
-        return cls(data.get("version"), data.get("installed_at"), dict(data.get("files", {})))
+        return cls(data.get("version"), data.get("installed_at"), dict(data.get("files", {})), data.get("source"))
 
     @property
     def is_installed(self) -> bool:
@@ -30,6 +31,8 @@ class Manifest:
     def save(self, target: Path) -> None:
         path = Path(target) / self.RELATIVE_PATH
         path.parent.mkdir(parents=True, exist_ok=True)
-        data = {"kit": "claude-harness", "version": self.version, "installed_at": self.installed_at,
-                "files": dict(sorted(self.files.items()))}
+        data = {"kit": "claude-harness", "version": self.version, "installed_at": self.installed_at}
+        if self.source:
+            data["source"] = self.source
+        data["files"] = dict(sorted(self.files.items()))
         path.write_text(json.dumps(data, indent=2) + "\n")

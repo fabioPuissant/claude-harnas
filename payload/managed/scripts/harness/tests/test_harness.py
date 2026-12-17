@@ -524,6 +524,13 @@ class ProjectContextTests(HarnessTestCase):
         gate.evaluate({"prompt": "/build-slice 1", "session_id": "abc"})
         self.assertFalse(gate.evaluate({"prompt": "/init-project", "session_id": "abc"}).allow)
 
+    def test_upgrade_harness_refused_in_slice_chat(self):
+        self.ready_spec()
+        gate = self.harness.prompt_gate()
+        gate.evaluate({"prompt": "/build-slice 1", "session_id": "abc"})
+        self.assertFalse(gate.evaluate({"prompt": "/upgrade-harness", "session_id": "abc"}).allow)
+        self.assertTrue(gate.evaluate({"prompt": "/upgrade-harness", "session_id": "other"}).allow)
+
 
 class SkillAdoptionTests(HarnessTestCase):
     """Personal skills enter the harness only through a human-typed /adopt-skill."""

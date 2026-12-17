@@ -9,6 +9,21 @@ entry here, newest first. Installed projects get this file as `_docs/harness-rel
   *Upgrade notes*.
 - **PATCH** — fixes and wording.
 
+## [1.4.0] — 2026-12-17
+
+### Added
+- **`/upgrade-harness`** in every project: between slices, with a clean tree, it finds your kit
+  clone (argument, `~/.claude/claude-harness.json`, or asks — and can clone it from the
+  recorded address), brings it to the latest release tag, shows the release notes and upgrade
+  notes, settles conflicting files with you, installs, runs the harness self-test, checks the
+  next slice can still start and offers the commit. Refused in slice chats.
+- The install manifest records the kit's git remote (`source`); `./install status --json` names
+  the kit (`kit.root`, `kit.source`).
+
+### Upgrade notes
+- This release is the last one to install from the kit side (`/install-harness <repo>` or
+  `./install <repo>`). From now on `/upgrade-harness` in the project does it.
+
 ## [1.3.0] — 2026-12-13
 
 ### Added

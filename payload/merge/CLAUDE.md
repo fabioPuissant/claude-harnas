@@ -100,6 +100,7 @@ human: /signoff-spec        (final full suite green + spec sign-off → COMPLETE
 | Sign off (human only) | `/signoff-slice`, `/signoff-spec` |
 | "Is there a skill for X?" / make a skill | `/new-skill` → explains what exists, or writes a **personal** skill in `~/.claude/skills/` |
 | Add a personal skill to the harness (human only) | `/adopt-skill <name>` |
+| Upgrade the harness to the newest kit release (between slices) | `/upgrade-harness` |
 
 The main chat **orchestrates**; subagents do the planning, writing and evaluating.
 The evaluator is always a fresh subagent that did not write the code it judges.

@@ -172,6 +172,7 @@ class Installer:
                 else:
                     manifest.files[action.path] = action.record
         manifest.version = plan.to_version
+        manifest.source = self._payload.source or manifest.source
         manifest.installed_at = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
         manifest.save(self._target)
         return manifest

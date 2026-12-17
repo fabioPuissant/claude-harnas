@@ -103,7 +103,7 @@ class TranscriptInspector:
 
 class PromptGate:
     SLICE_CHAT_FORBIDDEN = {"new-spec", "triage", "signoff-spec", "init-project", "new-skill", "adopt-skill",
-                            "approve-spec", "spec-cleanup"}
+                            "approve-spec", "spec-cleanup", "upgrade-harness"}
     NEW_SPEC_USAGE = "Usage: /new-spec <feature|bugfix> <spec-name> [short description]"
 
     def __init__(self, repository: SpecRepository, slices: SliceWorkflow,

@@ -10,7 +10,9 @@
 from __future__ import annotations
 
 import hashlib
+import subprocess
 from pathlib import Path
+from typing import Optional
 
 
 class Digest:
@@ -29,6 +31,17 @@ class Payload:
     @property
     def root(self) -> Path:
         return self._root
+
+    @property
+    def source(self) -> Optional[str]:
+        """The kit's git remote (``origin``), or None when the kit is not a clone with a remote."""
+        try:
+            result = subprocess.run(["git", "-C", str(self._root), "remote", "get-url", "origin"],
+                                    capture_output=True, text=True, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        url = result.stdout.strip()
+        return url if result.returncode == 0 and url else None
 
     @property
     def version(self) -> str:

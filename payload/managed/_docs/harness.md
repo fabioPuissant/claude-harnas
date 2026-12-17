@@ -8,8 +8,8 @@ The harness is a small object-oriented Python package (stdlib only) in
 | Path | Purpose |
 |---|---|
 | `CLAUDE.md` | Rules loaded into every chat (the harness block between `CLAUDE-HARNESS` markers is managed by the kit) |
-| `.claude/harness-manifest.json` | Which files the claude-harness kit installed, their version and checksums (used by `upgrade`) |
-| `.claude/skills/*/SKILL.md` | `/init-project`, `/triage`, `/new-spec`, `/build-slice`, `/spec-status`, `/approve-spec`, `/signoff-slice`, `/spec-cleanup`, `/signoff-spec`, `/new-skill`, `/adopt-skill`, `/grill-me`, `grilling` (interview method used by `/new-spec`, `/init-project`, `/new-skill`) |
+| `.claude/harness-manifest.json` | Which files the claude-harness kit installed, their version, checksums and the kit's git remote (used by upgrades and `/upgrade-harness`) |
+| `.claude/skills/*/SKILL.md` | `/init-project`, `/triage`, `/new-spec`, `/build-slice`, `/spec-status`, `/approve-spec`, `/signoff-slice`, `/spec-cleanup`, `/signoff-spec`, `/upgrade-harness`, `/new-skill`, `/adopt-skill`, `/grill-me`, `grilling` (interview method used by `/new-spec`, `/init-project`, `/new-skill`) |
 | `~/.claude/skills/<name>/` | Personal skills (per person, every repo, not shared); source for `/adopt-skill` |
 | `_docs/project.md` | Project context, imported by `CLAUDE.md`; written by `/init-project` (template in its skill folder) |
 | `.claude/agents/*.md` | `request-analyst`, `spec-planner`, `security-reviewer`, `slice-architect`, `test-author`, `implementer`, `slice-evaluator`, `comment-cleaner` |

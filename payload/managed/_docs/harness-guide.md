@@ -210,8 +210,14 @@ diagrams unasked.
 
 ## 10. Upgrading the harness
 
-The harness was installed with the **claude-harness** kit. To get a newer version, update your
-clone of the kit and run its installer on this repository again:
+The harness was installed with the **claude-harness** kit. Between slices (no slice in progress,
+everything committed), open a new chat here and type **`/upgrade-harness`**. Claude finds your
+clone of the kit (or clones it from the address recorded at install, after asking), brings it
+to its latest release, shows what changed and what you need to do, settles files you changed
+with you one by one, installs, checks the harness still works and offers the commit. Your kit
+clone's path is remembered in `~/.claude/claude-harness.json`.
+
+By hand, the same thing:
 
 ```bash
 git -C <path-to>/claude-harness pull && <path-to>/claude-harness/install <path-to-this-repo>

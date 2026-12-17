@@ -66,6 +66,7 @@ class PlanDocument:
             "kit_version": plan.to_version,
             "installed_version": plan.from_version,
             "target": str(plan.target),
+            "kit": {"root": str(self._payload.root), "source": self._payload.source},
             "applied": applied,
             "git": {"repository": git.is_repository(), "has_commit": git.is_repository() and git.has_commit()},
             "counts": {kind.value: len(plan.of(kind)) for kind in Kind if plan.of(kind)},

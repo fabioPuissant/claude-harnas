@@ -93,6 +93,11 @@ What changed in each version: [`CHANGELOG.md`](CHANGELOG.md) — installed in pr
 
 ## Upgrade a repository
 
+From 1.4.0 on, inside the repository: open Claude Code there, between slices with everything
+committed, and type **`/upgrade-harness`** — it finds or clones this kit, updates it to the
+latest release and runs the steps below with you. From this kit, `/install-harness <repo>` does
+the same. By hand:
+
 ```bash
 git -C claude-harness pull
 ```
